@@ -1,41 +1,33 @@
-# LI YUXIN
+# liyuxin
 
-一份生日礼物。理工科风格的个人纪念站，纯手写 HTML / CSS / JS，零依赖，零构建。
+生日站 · https://liyuxin.pages.dev
+
+## 怎么改（不用懂代码）
+
+1. 打开 <https://liyuxin.pages.dev/?edit>
+2. 页面右下角出现一支铅笔 ✎，点它进入编辑模式
+3. 直接点页面上任何文字改字，点色块换配色，点「＋照片」上传图片
+4. 「存草稿」只存在你这台设备上；「发布上线」才会真的改网站
+5. 发布后约 30 秒生效，刷新页面就能看到
+
+编辑口令：`yuxin-birthday-2026`
+
+想从头来过 → 点「还原」。
 
 ## 结构
 
-```
-index.html   页面结构
-style.css    视觉系统（深空底 + 细网格 + 等宽字体 + 单一强调色）
-app.js       粒子名字场、时钟、滚动揭示、数字滚动
-```
-
-## 视觉语言
-
-- 底色 `#08090B`，强调色 `#5BE0C8`（青）/ `#8B9CFF`（紫）
-- 全域等宽字体做标签、编号、时间戳，正文用系统无衬线
-- 88px 网格，向中心径向淡出
-- 首屏名字由 canvas 采样文字像素生成 ~6000 个粒子，`lighter` 混合叠加出辉光，鼠标推开，点击爆散
-
-## 本地预览
-
-```bash
-# 任意静态服务器均可
-npx serve .
-# 或
-python -m http.server 8080
-```
+| 文件 | 作用 |
+|---|---|
+| `index.html` | 页面骨架，`data-c` 标出可编辑字段 |
+| `style.css` | 全部样式与主题变量 |
+| `app.js` | 首屏粒子（采样名字字形 → 点阵） |
+| `site.js` | 读取 content.json、渲染、编辑器 |
+| `content.json` | 页面全部文案与配色，编辑器写的就是它 |
+| `functions/api/save.js` | 发布接口，提交 content.json 到本仓库 |
 
 ## 部署
 
-Cloudflare Pages，Git 集成，无构建步骤（仓库根目录即产物）。
+Cloudflare Pages，Git 集成 main 分支，push 即自动部署。
+`functions/` 目录自动编译为 Pages Functions。
 
-- Build command: *(留空)*
-- Build output directory: *(留空)*
-- 生产分支：`main`
-
-## 无障碍与降级
-
-- `<h1>` 保留可读文本，粒子层 `aria-hidden`
-- `prefers-reduced-motion` 下关闭动画，一次性静态绘制
-- 滚动揭示用 `IntersectionObserver`，不支持时直接显示
+环境变量（已配置）：`GH_TOKEN`（提交用）、`EDIT_KEY`（编辑口令）。
