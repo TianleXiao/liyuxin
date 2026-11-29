@@ -103,7 +103,20 @@
 
   const lerp = (a, b, t) => a + (b - a) * t;
 
-  function samplePoints() {
+  /* 颜色分档：避免每帧拼接字符串 */
+  const PALETTE = (() => {
+    const out = [];
+    for (let i = 0; i < 32; i++) {
+      const t = i / 31;
+      const r = Math.round(lerp(C_AC[0], C_AC2[0], t));
+      const g = Math.round(lerp(C_AC[1], C_AC2[1], t));
+      const b = Math.round(lerp(C_AC[2], C_AC2[2], t));
+      out.push(`rgb(${r},${g},${b})`);
+    }
+    return out;
+  })();
+
+  function samplePoints(gap) {
     const off = document.createElement('canvas');
     off.width = Math.max(1, Math.floor(W));
     off.height = Math.max(1, Math.floor(H));
@@ -111,8 +124,8 @@
     if (!o) return [];
 
     const text = 'LI YUXIN';
-    let size = Math.min(W / 5.2, H * 0.30);
-    size = Math.max(34, Math.min(size, 190));
+    let size = Math.min(W / 5.2, H * 0.32);
+    size = Math.max(34, Math.min(size, 240));
 
     o.textAlign = 'center';
     o.textBaseline = 'middle';
@@ -123,20 +136,20 @@
     do {
       o.font = `800 ${size}px "Inter","HarmonyOS Sans SC","PingFang SC",system-ui,sans-serif`;
       if ('letterSpacing' in o) o.letterSpacing = `${(size * 0.06).toFixed(2)}px`;
-      if (o.measureText(text).width <= W * 0.86 || guard++ > 30) break;
+      if (o.measureText(text).width <= W * 0.82 || guard++ > 30) break;
       size *= 0.94;
     } while (true);
 
     o.fillText(text, off.width / 2, off.height / 2);
 
     const img = o.getImageData(0, 0, off.width, off.height).data;
-    const mobile = W < 640;
-    const gap = mobile ? 4 : 3.2;
     const pts = [];
 
     for (let y = 0; y < off.height; y += gap) {
+      const yi = Math.floor(y);
       for (let x = 0; x < off.width; x += gap) {
-        const a = img[(y * off.width + x) * 4 + 3];
+        const xi = Math.floor(x);
+        const a = img[(yi * off.width + xi) * 4 + 3];
         if (a > 140) {
           pts.push({
             x: x + (Math.random() - 0.5) * (gap * 0.45),
@@ -149,10 +162,19 @@
   }
 
   function build() {
-    const pts = samplePoints();
+    let gap = W < 640 ? 2.8 : 3.8;
+    let pts = samplePoints(gap);
+    // 上限：低端机/无 GPU 环境不至于掉帧
+    let guard = 0;
+    while (pts.length > 5800 && guard++ < 4) {
+      gap *= 1.18;
+      pts = samplePoints(gap);
+    }
+
     particles = pts.map(p => {
       const ang = Math.random() * Math.PI * 2;
-      const r = Math.max(W, H) * (0.35 + Math.random() * 0.5);
+      const r = Math.max(W, H) * (0.5 + Math.random() * 0.42);
+      const h = Math.min(1, (p.x / W) * 0.78 + (p.y / H) * 0.22);
       return {
         x: W / 2 + Math.cos(ang) * r,
         y: H / 2 + Math.sin(ang) * r,
@@ -161,7 +183,7 @@
         vx: 0,
         vy: 0,
         s: Math.random() * 0.45 + 0.85,
-        h: (p.y / H)
+        ci: Math.min(31, Math.round(h * 31))
       };
     });
   }
@@ -176,12 +198,10 @@
     build();
   }
 
-  function frame() {
-    if (!running) return;
-    phase += 0.008;
-
+  function drawScene(ph, step) {
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.87 + 0.13 * Math.sin(ph);
 
     const mx = mouse.x, my = mouse.y;
     const R = 110;
@@ -190,37 +210,41 @@
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
 
-      p.vx += (p.tx - p.x) * 0.052;
-      p.vy += (p.ty - p.y) * 0.052;
+      if (step) {
+        p.vx += (p.tx - p.x) * 0.055;
+        p.vy += (p.ty - p.y) * 0.055;
 
-      if (mouse.active) {
-        const dx = p.x - mx;
-        const dy = p.y - my;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < R2 && d2 > 0.01) {
-          const d = Math.sqrt(d2);
-          const f = (1 - d / R) * 5.2;
-          p.vx += (dx / d) * f;
-          p.vy += (dy / d) * f;
+        if (mouse.active) {
+          const dx = p.x - mx;
+          const dy = p.y - my;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < R2 && d2 > 0.01) {
+            const d = Math.sqrt(d2);
+            const f = (1 - d / R) * 5.2;
+            p.vx += (dx / d) * f;
+            p.vy += (dy / d) * f;
+          }
         }
+
+        p.vx *= 0.86;
+        p.vy *= 0.86;
+        p.x += p.vx;
+        p.y += p.vy;
       }
 
-      p.vx *= 0.87;
-      p.vy *= 0.87;
-      p.x += p.vx;
-      p.y += p.vy;
-
-      const t = p.h;
-      const breath = 0.78 + 0.20 * Math.sin(phase + t * 3.4);
-      const r = lerp(C_AC[0], C_AC2[0], t) | 0;
-      const g = lerp(C_AC[1], C_AC2[1], t) | 0;
-      const b = lerp(C_AC[2], C_AC2[2], t) | 0;
-
-      ctx.fillStyle = `rgba(${r},${g},${b},${breath.toFixed(3)})`;
-      const s = p.s;
-      ctx.fillRect(p.x, p.y, s, s);
+      // 颜色按预分档取用，逐粒子 alpha 换成整体呼吸，省下每帧字符串拼接
+      ctx.fillStyle = PALETTE[p.ci];
+      ctx.fillRect(p.x, p.y, p.s, p.s);
     }
 
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+  }
+
+  function frame() {
+    if (!running) return;
+    phase += 0.008;
+    drawScene(phase, true);
     rafId = requestAnimationFrame(frame);
   }
 
@@ -273,23 +297,16 @@
   if ('IntersectionObserver' in window && hero) {
     const vo = new IntersectionObserver((entries) => {
       entries.forEach(e => (e.isIntersecting ? start() : stop()));
-    }, { threshold: 0.02 });
+    }, { threshold: 0 });
     vo.observe(hero);
   }
 
   resize();
 
-  if (reduce) {
-    // static render: draw once, no animation loop
-    ctx.clearRect(0, 0, W, H);
-    for (const p of particles) {
-      const t = p.h;
-      const r = lerp(C_AC[0], C_AC2[0], t) | 0;
-      const g = lerp(C_AC[1], C_AC2[1], t) | 0;
-      const b = lerp(C_AC[2], C_AC2[2], t) | 0;
-      ctx.fillStyle = `rgba(${r},${g},${b},0.8)`;
-      ctx.fillRect(p.tx, p.ty, 1.6, 1.6);
-    }
+  if (reduce || window.__SNAP) {
+    // 静态一次性渲染：首帧即成型，不依赖 rAF
+    for (const p of particles) { p.x = p.tx; p.y = p.ty; }
+    drawScene(0, false);
   } else {
     start();
   }

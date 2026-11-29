@@ -538,6 +538,7 @@ section{ position:relative; z-index:2; }
 @media (max-width:640px){
   .topbar{ font-size:9.5px; padding:14px 16px; letter-spacing:.1em; }
   .meta .sep, .meta span:last-child{ display:none; }
+  .brand .sep{ display:none; }
   .metrics-row{ grid-template-columns:1fr; }
   .metric + .metric::before{
     left:clamp(12px,2vw,28px); right:clamp(12px,2vw,28px);
@@ -546,7 +547,10 @@ section{ position:relative; z-index:2; }
   }
   .metric{ padding:22px 0; }
   .log li{ padding:20px 0; }
-  .hero-bottom{ bottom:88px; }
+  .hero-bottom{ bottom:120px; }
+  .scroll-hint{ bottom:22px; gap:6px; }
+  .scroll-hint i{ height:28px; }
+  .date{ font-size:9.5px; letter-spacing:.14em; gap:6px; }
 }
 
 @media (prefers-reduced-motion:reduce){
