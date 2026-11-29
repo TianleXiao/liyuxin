@@ -2,7 +2,7 @@
   "name": "LI YUXIN",
   "hero": {
     "kicker": "HAPPY BIRTHDAY",
-    "sub": "献给一个习惯把世界拆开看的人。",
+    "sub": "",
     "dateTail": "cached forever"
   },
   "metrics": [
@@ -73,7 +73,7 @@
     "sub": "t→∞",
     "fn": "curiosity(t)",
     "res": "∞",
-    "note": "实验测不出上限。仪器先坏。"
+    "note": ""
   },
   "footer": {
     "line1": "built by hand · no frameworks · no templates",

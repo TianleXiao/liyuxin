@@ -740,3 +740,15 @@ body.editing .hero h1.vh{ outline:none; }
   body.editing{ padding-top:86px; }
   body.editing .topbar{ top:86px; }
 }
+
+/* 空字段：编辑态给个提示，平时就真的空着 */
+body.editing [data-c]:empty::before{
+  content:"点这里写一句";
+  color:var(--dim);
+  opacity:.55;
+  letter-spacing:.1em;
+}
+.hero .sub:empty{ display:none; }
+body.editing .hero .sub:empty{ display:block; }
+.constant .note:empty{ display:none; }
+body.editing .constant .note:empty{ display:block; }
