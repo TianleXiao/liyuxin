@@ -105,6 +105,19 @@
     if (title && state.name) title.textContent = state.name + ' — Happy Birthday';
     applyTheme();
     renderGallery();
+    markBlank();
+  }
+
+  // 整段都没有正文的区块，非编辑态收起来，别让页面挂一堆空框
+  function markBlank() {
+    ['log', 'payload'].forEach((id) => {
+      const sec = document.getElementById(id);
+      if (!sec) return;
+      const slots = [...sec.querySelectorAll('p[data-c], h3[data-c]')];
+      if (!slots.length) return;
+      const empty = slots.every((el) => !el.textContent.trim());
+      sec.classList.toggle('is-blank', empty);
+    });
   }
 
   /* ── 编辑层 ─────────────────────────────────────────────── */

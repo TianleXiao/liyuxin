@@ -752,3 +752,15 @@ body.editing [data-c]:empty::before{
 body.editing .hero .sub:empty{ display:block; }
 .constant .note:empty{ display:none; }
 body.editing .constant .note:empty{ display:block; }
+
+/* 清空后：整段没内容就在非编辑态收起来，进编辑模式再亮出来 */
+body:not(.editing) .sec.is-blank{ display:none; }
+body:not(.editing) #log li:has(> p:empty){ display:none; }
+body:not(.editing) .card:has(> p:empty){ min-height:auto; }
+
+/* 区块编号跟着可见区块自动排，藏一个不会跳号 */
+body{ counter-reset: sec; }
+.sec{ counter-increment: sec; }
+.sec[hidden],
+.sec.is-blank{ counter-increment: none; }
+.sec-head .num::before{ content: counter(sec, decimal-leading-zero); }
