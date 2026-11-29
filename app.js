@@ -98,9 +98,6 @@
 
   const mouse = { x: -9999, y: -9999, active: false };
 
-  const C_AC = [91, 224, 200];   // #5BE0C8
-  const C_AC2 = [139, 156, 255]; // #8B9CFF
-
   const lerp = (a, b, t) => a + (b - a) * t;
 
   const currentName = () => {
@@ -108,18 +105,20 @@
     return (s && s.name) || 'LI YUXIN';
   };
 
-  /* 颜色分档：避免每帧拼接字符串 */
-  const PALETTE = (() => {
-    const out = [];
+  /* 颜色分档：每帧只重建 32 个字符串，粒子循环里纯查表 */
+  const pal = new Array(32).fill('#fff');
+  let hue = 190;
+  const born = performance.now();
+  let lastHue = born;
+
+  function buildPal() {
     for (let i = 0; i < 32; i++) {
       const t = i / 31;
-      const r = Math.round(lerp(C_AC[0], C_AC2[0], t));
-      const g = Math.round(lerp(C_AC[1], C_AC2[1], t));
-      const b = Math.round(lerp(C_AC[2], C_AC2[2], t));
-      out.push(`rgb(${r},${g},${b})`);
+      const h = (hue + t * 74) % 360;
+      const l = 56 + t * 12;
+      pal[i] = `hsl(${h.toFixed(1)},78%,${l.toFixed(1)}%)`;
     }
-    return out;
-  })();
+  }
 
   function samplePoints(gap) {
     const off = document.createElement('canvas');
@@ -201,9 +200,17 @@
     canvas.height = Math.floor(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     build();
+    // 关掉动画时（省电偏好 / 静态快照）画布会被重建清空，得补一帧
+    if (reduce || window.__SNAP) paintStatic();
   }
 
-  function drawScene(ph, step) {
+  function paintStatic() {
+    for (const p of particles) { p.x = p.tx; p.y = p.ty; }
+    buildPal();
+    drawScene(0, false, 0);
+  }
+
+  function drawScene(ph, step, wave) {
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 0.87 + 0.13 * Math.sin(ph);
@@ -211,6 +218,18 @@
     const mx = mouse.x, my = mouse.y;
     const R = 110;
     const R2 = R * R;
+
+    // 开场冲击波：一圈光环从中心扩散，颜色跟着色相走
+    if (wave > 0) {
+      const rr = (1 - wave) * Math.hypot(W, H) * 0.55;
+      ctx.globalAlpha = wave * wave * 0.24;
+      ctx.strokeStyle = pal[24];
+      ctx.lineWidth = 0.8 + wave * 1.6;
+      ctx.beginPath();
+      ctx.arc(W / 2, H / 2, rr, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 0.87 + 0.13 * Math.sin(ph);
+    }
 
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
@@ -237,8 +256,8 @@
         p.y += p.vy;
       }
 
-      // 颜色按预分档取用，逐粒子 alpha 换成整体呼吸，省下每帧字符串拼接
-      ctx.fillStyle = PALETTE[p.ci];
+      // 颜色每帧按色相重建，粒子循环里只查表
+      ctx.fillStyle = pal[p.ci];
       ctx.fillRect(p.x, p.y, p.s, p.s);
     }
 
@@ -249,7 +268,15 @@
   function frame() {
     if (!running) return;
     phase += 0.008;
-    drawScene(phase, true);
+
+    const now = performance.now();
+    const dt = Math.min(64, now - lastHue) / 1000;
+    lastHue = now;
+    const intro = now - born < 2800;
+    hue = (hue + (intro ? 150 : 26) * dt) % 360;
+    buildPal();
+
+    drawScene(phase, true, intro ? 1 - (now - born) / 2800 : 0);
     rafId = requestAnimationFrame(frame);
   }
 
@@ -300,7 +327,7 @@
 
   /* visibility */
   const hero = document.getElementById('hero');
-  if ('IntersectionObserver' in window && hero) {
+  if (!reduce && !window.__SNAP && 'IntersectionObserver' in window && hero) {
     const vo = new IntersectionObserver((entries) => {
       entries.forEach(e => (e.isIntersecting ? start() : stop()));
     }, { threshold: 0 });
@@ -309,11 +336,5 @@
 
   resize();
 
-  if (reduce || window.__SNAP) {
-    // 静态一次性渲染：首帧即成型，不依赖 rAF
-    for (const p of particles) { p.x = p.tx; p.y = p.ty; }
-    drawScene(0, false);
-  } else {
-    start();
-  }
+  if (!reduce && !window.__SNAP) start();
 })();

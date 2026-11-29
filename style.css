@@ -764,3 +764,26 @@ body{ counter-reset: sec; }
 .sec[hidden],
 .sec.is-blank{ counter-increment: none; }
 .sec-head .num::before{ content: counter(sec, decimal-leading-zero); }
+
+/* 开场氛围：色彩缓慢流转的极光，垫在粒子下面，不动 JS */
+.hero::before{
+  content:"";
+  position:absolute; inset:-12%;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(40% 44% at 24% 28%, hsl(186 92% 58% / .17), transparent 68%),
+    radial-gradient(46% 50% at 76% 70%, hsl(268 88% 62% / .15), transparent 70%);
+  animation: auroraSpin 26s linear infinite, auroraDrift 17s ease-in-out infinite alternate;
+}
+@keyframes auroraSpin{
+  from{ filter: blur(28px) hue-rotate(0deg); }
+  to  { filter: blur(28px) hue-rotate(360deg); }
+}
+@keyframes auroraDrift{
+  from{ transform: translate3d(-2.5%,-1.5%,0) scale(1.04); }
+  to  { transform: translate3d(2.5%,2%,0) scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce){
+  .hero::before{ animation:none; filter: blur(28px); }
+}
