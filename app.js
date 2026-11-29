@@ -103,6 +103,11 @@
 
   const lerp = (a, b, t) => a + (b - a) * t;
 
+  const currentName = () => {
+    const s = window.SITE && window.SITE.state;
+    return (s && s.name) || 'LI YUXIN';
+  };
+
   /* 颜色分档：避免每帧拼接字符串 */
   const PALETTE = (() => {
     const out = [];
@@ -123,7 +128,7 @@
     const o = off.getContext('2d');
     if (!o) return [];
 
-    const text = 'LI YUXIN';
+    const text = currentName();
     let size = Math.min(W / 5.2, H * 0.32);
     size = Math.max(34, Math.min(size, 240));
 
@@ -291,6 +296,7 @@
   };
   window.addEventListener('resize', onResize, { passive: true });
   window.addEventListener('orientationchange', onResize, { passive: true });
+  window.addEventListener('site:update', () => resize());
 
   /* visibility */
   const hero = document.getElementById('hero');

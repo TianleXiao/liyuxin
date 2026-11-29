@@ -19,14 +19,14 @@
 <header class="topbar">
   <div class="brand">
     <span class="dot" aria-hidden="true"></span>
-    <span class="brand-name">LI YUXIN</span>
+    <span class="brand-name" data-c="name">LI YUXIN</span>
     <span class="sep">/</span>
     <span class="brand-sub">BIRTHDAY BUILD</span>
   </div>
   <div class="meta">
     <span id="clock">--:--:--</span>
     <span class="sep">/</span>
-    <span>v1.0.0</span>
+    <span>v1.1.0</span>
   </div>
 </header>
 
@@ -34,15 +34,19 @@
 
   <section class="hero" id="hero">
     <canvas id="field" aria-hidden="true"></canvas>
-    <h1 class="vh">LI YUXIN</h1>
+    <h1 class="vh" data-c="name">LI YUXIN</h1>
 
     <div class="hero-top">
-      <p class="kicker">HAPPY BIRTHDAY</p>
+      <p class="kicker" data-c="hero.kicker">HAPPY BIRTHDAY</p>
     </div>
 
     <div class="hero-bottom">
-      <p class="sub">献给一个习惯把世界拆开看的人。</p>
-      <p class="date"><span id="today">----.--.--</span><span class="sep">·</span><span>cached forever</span></p>
+      <p class="sub" data-c="hero.sub">献给一个习惯把世界拆开看的人。</p>
+      <p class="date">
+        <span id="today">----.--.--</span>
+        <span class="sep">·</span>
+        <span data-c="hero.dateTail">cached forever</span>
+      </p>
     </div>
 
     <div class="scroll-hint" aria-hidden="true">
@@ -52,18 +56,18 @@
   </section>
 
   <section class="metrics">
-    <div class="wrap metrics-row">
+    <div class="wrap metrics-row" id="metricsRow">
       <div class="metric reveal">
-        <span class="k">迭代次数</span>
-        <b data-count="10240">0</b><span class="u">+</span>
+        <span class="k" data-c="metrics.0.k">迭代次数</span>
+        <b data-count="10240" data-decimals="0" data-c="metrics.0.count" data-fmt="num:0">10,240</b><span class="u" data-c="metrics.0.suffix">+</span>
       </div>
       <div class="metric reveal">
-        <span class="k">剩余未知</span>
-        <b data-count="0.02" data-decimals="2">0</b><span class="u">%</span>
+        <span class="k" data-c="metrics.1.k">剩余未知</span>
+        <b data-count="0.02" data-decimals="2" data-c="metrics.1.count" data-fmt="num:2">0.02</b><span class="u" data-c="metrics.1.suffix">%</span>
       </div>
       <div class="metric reveal">
-        <span class="k">好奇心</span>
-        <b class="inf">∞</b><span class="u">no upper bound</span>
+        <span class="k" data-c="metrics.2.k">好奇心</span>
+        <b class="inf" data-c="metrics.2.count">∞</b><span class="u" data-c="metrics.2.suffix">no upper bound</span>
       </div>
     </div>
   </section>
@@ -76,26 +80,26 @@
         <i class="rule"></i>
       </div>
 
-      <ol class="log">
+      <ol class="log" id="logList">
         <li class="reveal">
-          <time>T-0001</time>
-          <p>初次观测。同一个人在四十五分钟里写完三道大题，中途还纠正了老师的板书。</p>
+          <time data-c="log.0.time">T-0001</time>
+          <p data-c="log.0.text">初次观测。同一个人在四十五分钟里写完三道大题，中途还纠正了老师的板书。</p>
         </li>
         <li class="reveal">
-          <time>T-0002</time>
-          <p>对照组实验：把「女生学不好理工」当作假设检验。样本量 n=1，p 值已经小到不需要查表。</p>
+          <time data-c="log.1.time">T-0002</time>
+          <p data-c="log.1.text">对照组实验：把「女生学不好理工」当作假设检验。样本量 n=1，p 值已经小到不需要查表。</p>
         </li>
         <li class="reveal">
-          <time>T-0003</time>
-          <p>深夜样本。凌晨的实验室只留一盏灯，走的时候是你关的。数据很好，人很困。</p>
+          <time data-c="log.2.time">T-0003</time>
+          <p data-c="log.2.text">深夜样本。凌晨的实验室只留一盏灯，走的时候是你关的。数据很好，人很困。</p>
         </li>
         <li class="reveal">
-          <time>T-0004</time>
-          <p>阶段性结论：所谓优雅，是把一个复杂问题变简单的那个瞬间——不是PPT，是推导。</p>
+          <time data-c="log.3.time">T-0004</time>
+          <p data-c="log.3.text">阶段性结论：所谓优雅，是把一个复杂问题变简单的那个瞬间——不是 PPT，是推导。</p>
         </li>
         <li class="reveal">
-          <time>T-0005</time>
-          <p>今日。一年一次的系统重启，缓存清空，祝你加载顺利。</p>
+          <time data-c="log.4.time">T-0005</time>
+          <p data-c="log.4.text">今日。一年一次的系统重启，缓存清空，祝你加载顺利。</p>
         </li>
       </ol>
     </div>
@@ -109,70 +113,82 @@
         <i class="rule"></i>
       </div>
 
-      <div class="cards">
+      <div class="cards" id="cardList">
         <article class="card reveal">
           <div class="card-top">
-            <span class="idx">001</span>
-            <span class="tag">CURIOSITY</span>
+            <span class="idx" data-c="cards.0.idx">001</span>
+            <span class="tag" data-c="cards.0.tag">CURIOSITY</span>
           </div>
-          <h3>关于好奇</h3>
-          <p>愿你永远保留那种「这不合理，我要算一下」的本能。它比任何学位都耐用。</p>
+          <h3 data-c="cards.0.title">关于好奇</h3>
+          <p data-c="cards.0.text">愿你永远保留那种「这不合理，我要算一下」的本能。它比任何学位都耐用。</p>
           <div class="scan" aria-hidden="true"></div>
         </article>
 
         <article class="card reveal">
           <div class="card-top">
-            <span class="idx">002</span>
-            <span class="tag">POWER</span>
+            <span class="idx" data-c="cards.1.idx">002</span>
+            <span class="tag" data-c="cards.1.tag">POWER</span>
           </div>
-          <h3>关于疲惫</h3>
-          <p>凌晨一点的公式不会心疼你。困了就睡，定理明天还在，它跑不掉。</p>
+          <h3 data-c="cards.1.title">关于疲惫</h3>
+          <p data-c="cards.1.text">凌晨一点的公式不会心疼你。困了就睡，定理明天还在，它跑不掉。</p>
           <div class="scan" aria-hidden="true"></div>
         </article>
 
         <article class="card reveal">
           <div class="card-top">
-            <span class="idx">003</span>
-            <span class="tag">FUTURE</span>
+            <span class="idx" data-c="cards.2.idx">003</span>
+            <span class="tag" data-c="cards.2.tag">FUTURE</span>
           </div>
-          <h3>关于以后</h3>
-          <p>你想要的答案，大多藏在你不肯放弃的第三遍推导里。再推一次。</p>
+          <h3 data-c="cards.2.title">关于以后</h3>
+          <p data-c="cards.2.text">你想要的答案，大多藏在你不肯放弃的第三遍推导里。再推一次。</p>
           <div class="scan" aria-hidden="true"></div>
         </article>
       </div>
+    </div>
+  </section>
+
+  <section class="sec" id="gallery" hidden>
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="num">03</span>
+        <h2>留影</h2>
+        <i class="rule"></i>
+      </div>
+      <div class="gallery" id="galleryGrid"></div>
     </div>
   </section>
 
   <section class="sec" id="const">
     <div class="wrap">
       <div class="sec-head reveal">
-        <span class="num">03</span>
+        <span class="num">04</span>
         <h2>测得常数</h2>
         <i class="rule"></i>
       </div>
 
       <figure class="panel reveal">
-        <figcaption>THE YUXIN CONSTANT</figcaption>
+        <figcaption data-c="constant.caption">THE YUXIN CONSTANT</figcaption>
         <div class="eq">
-          <span class="lim">lim<sub>t→∞</sub></span>
-          <span class="fn">curiosity(t)</span>
+          <span class="lim"><span data-c="constant.lim">lim</span><sub data-c="constant.sub">t→∞</sub></span>
+          <span class="fn" data-c="constant.fn">curiosity(t)</span>
           <span class="op">=</span>
-          <span class="res">∞</span>
+          <span class="res" data-c="constant.res">∞</span>
         </div>
-        <p class="note">实验测不出上限。仪器先坏。</p>
+        <p class="note" data-c="constant.note">实验测不出上限。仪器先坏。</p>
       </figure>
     </div>
   </section>
 
   <footer class="foot">
     <div class="wrap">
-      <p class="sign">built by hand · no frameworks · no templates</p>
-      <p class="sign dim">写给李语欣 · <span id="today2">----.--.--</span></p>
+      <p class="sign" data-c="footer.line1">built by hand · no frameworks · no templates</p>
+      <p class="sign dim"><span data-c="footer.line2">写给李语欣</span> · <span id="today2">----.--.--</span></p>
     </div>
   </footer>
 
 </main>
 
+<script src="site.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
